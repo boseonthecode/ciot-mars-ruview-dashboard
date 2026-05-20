@@ -1,6 +1,6 @@
 # RuView Dashboard
 
-Real-time heart rate, breathing rate, and presence visualization using an **ESP32-S3** with WiFi Channel State Information (CSI) and an optional **MR60BHA2 60 GHz mmWave radar**.
+Real-time heart rate, breathing rate, and presence visualization using an **ESP32-S3** with WiFi Channel State Information (CSI).
 
 Reads fused vitals packets streamed over UDP from the ESP32, detects person presence, and renders three live Chart.js graphs in a browser.
 
@@ -9,9 +9,8 @@ Reads fused vitals packets streamed over UDP from the ESP32, detects person pres
 ```
 ┌─────────────┐  Wi-Fi (2.4 GHz)   ┌──────────────┐
 │             │◄──────────────────►│   ESP32-S3   │
-│Hotspot/Wi-Fi│   CSI + vitals     │  MR60BHA2    │
-└─────────────┘                    │  (mmWave)    │
-                                   └──────┬───────┘
+│Hotspot/Wi-Fi│   CSI + vitals     │              │
+└─────────────┘                    └──────┬───────┘
                                           │ UDP :5005
                                    ┌──────▼───────┐
                                    │   Laptop      │
@@ -20,7 +19,7 @@ Reads fused vitals packets streamed over UDP from the ESP32, detects person pres
                                    └──────────────┘
 ```
 
-The ESP32 captures WiFi CSI packets from the phone hotspot and estimates heart rate (HR) and breathing rate (BR) using phase analysis. If an MR60BHA2 mmWave radar is attached, the firmware sends 48-byte fused packets containing both CSI-derived and radar-derived vitals plus distance and target count.
+The ESP32 captures WiFi CSI packets from the phone hotspot and estimates heart rate (HR) and breathing rate (BR) using phase analysis.
 
 The laptop receives these UDP packets, detects person presence (via motion energy + stale timeout), and serves a browser dashboard on port 5050.
 
@@ -113,7 +112,6 @@ Open **http://localhost:5050** in your browser.
 | HR/BR stays non-zero after leaving | Stale timeout not triggered | Wait 8+ seconds; check `STALE_TIMEOUT` in dashboard.py |
 | "UDP error: timed out" in logs | Normal — socket timeout between packets | No action needed (suppressed in output) |
 | No packets at all | ESP32 not connected to WiFi | Check ESP32 is on same network as laptop; re-provision with `install.sh` |
-| mmWave distance always 0 cm | MR60BHA2 needs calibration or person out of range | Stand 0.35–3 m from the sensor; wait 30+ seconds |
 | Calibration button freezes | Socket variable collision (fixed in this version) | Re-download latest dashboard.py |
 | Flash fails at 460800 baud | USB/serial instability | Script auto-retries at 115200 |
 
@@ -121,7 +119,7 @@ Open **http://localhost:5050** in your browser.
 
 ### Packet Format
 
-The ESP32 sends 48-byte fused vitals packets (magic `0xC5110004`) when an MR60BHA2 is detected, or 32-byte standard vitals (magic `0xC5110002`) otherwise.
+The ESP32 sends 48-byte fused vitals packets (magic `0xC5110004`) when a mmWave radar is detected, or 32-byte standard vitals (magic `0xC5110002`) otherwise.
 
 Fused packet layout:
 
